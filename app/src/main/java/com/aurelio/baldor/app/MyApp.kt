@@ -1,9 +1,9 @@
 package com.aurelio.baldor.app
 
 import android.app.Application
-import com.aurelio.baldor.core.di.coreModule
+import com.aurelio.baldor.core.coreModule
 import com.aurelio.baldor.feature_home.homeModule
-import com.aurelio.baldor.feature_login.di.loginModule
+import com.aurelio.baldor.feature_login.loginModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 

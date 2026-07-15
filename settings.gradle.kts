@@ -25,5 +25,5 @@ dependencyResolutionManagement {
 rootProject.name = "AurelioBaldorApp"
 include(":app")
 include(":core")
-include(":feature-login")
-include(":feature-home")
+include(":feature_login")
+include(":feature_home")

@@ -69,6 +69,6 @@ dependencies {
 
     //Modules
     implementation(project(":core"))
-    implementation(project(":feature-login"))
-    implementation(project(":feature-home"))
+    implementation(project(":feature_login"))
+    implementation(project(":feature_home"))
 }
