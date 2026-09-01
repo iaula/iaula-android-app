@@ -42,7 +42,7 @@ class AuthInterceptor(
                 }
 
                 if (refreshResponse != null && refreshResponse.status && refreshResponse.detail != null) {
-                    val newToken = refreshResponse.detail.access_token
+                    val newToken = refreshResponse.detail.accessToken
                     runBlocking { prefs.saveTokens(newToken) }
 
                     val retryRequest = request.newBuilder()

@@ -1,8 +1,10 @@
 package com.aurelio.baldor.core.data.models
 
+import com.google.gson.annotations.SerializedName
+
 data class AuthResponse(
-    val token_type: String,
-    val refresh_token: String,
-    val access_token: String,
-    val user_data: UserData
+    @SerializedName("token_type") val tokenType: String,
+    @SerializedName("refresh_token") val refreshToken: String,
+    @SerializedName("access_token") val accessToken: String,
+    @SerializedName("user_data") val userData: UserData
 )

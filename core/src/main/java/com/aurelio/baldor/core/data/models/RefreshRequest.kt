@@ -1,5 +1,7 @@
 package com.aurelio.baldor.core.data.models
 
+import com.google.gson.annotations.SerializedName
+
 data class RefreshRequest(
-    val refresh_token: String?
+    @SerializedName("refresh_token") val refreshToken: String?
 )

@@ -7,5 +7,5 @@ import retrofit2.http.Query
 
 interface EstudianteApiService {
     @GET("academico/asistencia/estudiante")
-    suspend fun getAsistenciaEstudiante(@Query("date_ini") date_ini: String, @Query("date_fin") date_fin: String, @Query("codigo") codigo: String): NetworkResponse<List<AsistenciaResponse>>
+    suspend fun getAsistenciaEstudiante(@Query("date_ini") dateIni: String, @Query("date_fin") dateFin: String, @Query("codigo") codigo: String): NetworkResponse<List<AsistenciaResponse>>
 }

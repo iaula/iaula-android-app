@@ -2,30 +2,31 @@ package com.aurelio.baldor.feature_home.data.repositories
 
 import com.aurelio.baldor.core.common.result.NetworkResult
 import com.aurelio.baldor.core.common.result.safeApiCall
+import com.aurelio.baldor.feature_home.data.mappers.toDomain
 import com.aurelio.baldor.feature_home.data.models.AsistenciaResponse
 import com.aurelio.baldor.feature_home.data.services.EstudianteApiService
 import com.aurelio.baldor.feature_home.domain.contracts.EstudianteContract
+import com.aurelio.baldor.feature_home.domain.entities.AsistenciaEntity
 
 class EstudianteRepository(
     private val api: EstudianteApiService,
 ) : EstudianteContract{
     override suspend fun getAsistenciaEstudiante(
-        date_ini: String,
-        date_fin: String,
+        dateIni: String,
+        dateFin: String,
         codigo: String
-    ): NetworkResult<List<AsistenciaResponse>> {
-        println("DEBUG_API: date_ini=$date_ini&date_fin=$date_fin&codigo=$codigo")
+    ): NetworkResult<List<AsistenciaEntity>> {
 
         val result = safeApiCall {
             api.getAsistenciaEstudiante(
-                date_ini = date_ini,
-                date_fin = date_fin,
+                dateIni = dateIni,
+                dateFin = dateFin,
                 codigo = codigo
             )
         }
         return when (result) {
             is NetworkResult.Success -> {
-                NetworkResult.Success(result.data)
+                NetworkResult.Success(result.data.map { it.toDomain() })
             }
 
             is NetworkResult.Error -> result

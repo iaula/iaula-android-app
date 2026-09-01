@@ -1,5 +1,7 @@
 package com.aurelio.baldor.feature_home.data.models
 
+import com.google.gson.annotations.SerializedName
+
 data class AsistenciaResponse(
     val matriz: Int,
     val entidad: String,
@@ -8,7 +10,7 @@ data class AsistenciaResponse(
     val horing: String?,
     val horsal: String?,
     val estado: String?,
-    val estado_des: String?,
+    @SerializedName("estado_des") val estadoDes: String?,
     val comentario: String?,
     val justificacion: String?
 )

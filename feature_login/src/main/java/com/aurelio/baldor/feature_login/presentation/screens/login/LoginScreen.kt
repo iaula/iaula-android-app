@@ -37,7 +37,7 @@ import com.aurelio.baldor.core.components.alertmessage.AlertMessageUi
 import com.aurelio.baldor.core.components.alertmessage.AlertMessageViewModel
 import com.aurelio.baldor.core.components.alertmessage.AlertType
 import com.aurelio.baldor.core.components.loading.LoadingView
-import com.aurelio.baldor.feature_login.data.models.InstitutionResponse
+import com.aurelio.baldor.feature_login.domain.entities.InstitutionEntity
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -458,9 +458,9 @@ fun AdmissionCard() {
 
 @Composable
 fun InstitutionSelector(
-    institutions: List<InstitutionResponse>,
+    institutions: List<InstitutionEntity>,
     selectedInstitution: String,
-    onInstitutionSelected: (InstitutionResponse) -> Unit
+    onInstitutionSelected: (InstitutionEntity) -> Unit
 ) {
     var showDialog by remember { mutableStateOf(false) }
 

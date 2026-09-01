@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.aurelio.baldor.core.common.preferences.AuthPreferences
 import com.aurelio.baldor.core.common.result.NetworkResult
 import com.aurelio.baldor.feature_login.data.models.InstitutionResponse
+import com.aurelio.baldor.feature_login.domain.entities.InstitutionEntity
 import com.aurelio.baldor.feature_login.domain.usecases.InstitutionsUseCase
 import com.aurelio.baldor.feature_login.domain.usecases.LoginUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,11 +59,11 @@ class LoginViewModel(
         }
     }
 
-    fun onInstitutionSelected(institution: InstitutionResponse) {
+    fun onInstitutionSelected(institution: InstitutionEntity) {
         viewModelScope.launch {
             authPreferences.saveInstitutionConfig(
-                institution.api_url,
-                institution.api_prefix
+                institution.apiUrl,
+                institution.apiPrefix
             )
             _uiState.update { it.copy(selectedInstitution = institution) }
         }
@@ -95,7 +96,7 @@ class LoginViewModel(
                 is NetworkResult.Error -> {
                     _uiState.update {
                         it.copy(
-                            result = LoginResult.Error(result.message ?: "Error desconocido")
+                            result = LoginResult.Error(result.message)
                         )
                     }
                 }

@@ -87,11 +87,11 @@ fun HomeScreen(navController: NavController) {
     val childrenList = remember(uiState.hijos) {
         uiState.hijos.map {
             ChildrenDto(
-                codigo = it.id_estudiante,
+                codigo = it.idEstudiante,
                 name = it.nombres,
-                grade = it.grado_actual ?: "-",
+                grade = it.gradoActual ?: "-",
                 gender = it.sexo,
-                id = it.id_persona
+                id = it.idPersona
             )
         }
     }

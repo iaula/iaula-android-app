@@ -4,8 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aurelio.baldor.core.common.preferences.AuthPreferences
 import com.aurelio.baldor.core.common.result.NetworkResult
-import com.aurelio.baldor.feature_home.data.models.AsistenciaResponse
+import com.aurelio.baldor.core.data.mappers.toDomain
 import com.aurelio.baldor.core.data.models.UserData
+import com.aurelio.baldor.feature_home.domain.entities.AsistenciaEntity
 import com.aurelio.baldor.feature_home.domain.usecases.AsistenciaUseCase
 import com.aurelio.baldor.feature_home.domain.usecases.FamiliasUseCase
 import com.aurelio.baldor.feature_home.presentation.components.cards.ChildrenDto
@@ -34,10 +35,10 @@ class HomeViewModel(
         viewModelScope.launch {
             authPreferences.userData.collect { jsonUserData ->
                 if (!jsonUserData.isNullOrBlank()) {
-                    val userData = Gson().fromJson(jsonUserData, UserData::class.java)
-                    _uiState.update { it.copy(userData = userData) }
-                    if (userData.role == 4) {
-                        loadHijos(userData.usuario)
+                    val userEntity = Gson().fromJson(jsonUserData, UserData::class.java).toDomain()
+                    _uiState.update { it.copy(userData = userEntity) }
+                    if (userEntity.role == 4) {
+                        loadHijos(userEntity.usuario)
                     }
                 }
             }
@@ -52,11 +53,11 @@ class HomeViewModel(
                 _uiState.update { it.copy(hijos = listaHijos) }
                 listaHijos.firstOrNull()?.let { primerHijo ->
                     val dto = ChildrenDto(
-                        codigo = primerHijo.id_estudiante,
+                        codigo = primerHijo.idEstudiante,
                         name = primerHijo.nombres,
-                        grade = primerHijo.grado_actual ?: "-",
+                        grade = primerHijo.gradoActual,
                         gender = primerHijo.sexo,
-                        id = primerHijo.id_persona
+                        id = primerHijo.idPersona
                     )
                     onChildSelected(dto)
                 }
@@ -73,11 +74,11 @@ class HomeViewModel(
             val formatDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
             val today = formatDate.format(Date())
             when (val result =
-                asistenciaUseCase(date_ini = today, date_fin = today, codigo = child.codigo)) {
+                asistenciaUseCase(dateIni = today, dateFin = today, codigo = child.codigo)) {
                 is NetworkResult.Success -> {
                     var asistencia = result.data.firstOrNull()
                     if(asistencia == null){
-                        asistencia = AsistenciaResponse(matriz = 0, entidad = "", codigo = "", fecha = today, horing = "-", horsal = "-", estado = "-", estado_des = "Inasistencia", comentario = "", justificacion = "")
+                        asistencia = AsistenciaEntity(matriz = 0, entidad = "", codigo = "", fecha = today, horing = "-", horsal = "-", estado = "-", estadoDes = "Inasistencia", comentario = "", justificacion = "")
                     }
                     _uiState.update { it.copy(asistencia = asistencia) }
                 }

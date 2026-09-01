@@ -1,11 +1,11 @@
 package com.aurelio.baldor.feature_home.presentation.screens.home
 
-import com.aurelio.baldor.feature_home.data.models.AsistenciaResponse
-import com.aurelio.baldor.feature_home.data.models.FamiliaHijoResponse
-import com.aurelio.baldor.core.data.models.UserData
+import com.aurelio.baldor.core.domain.entities.UserEntity
+import com.aurelio.baldor.feature_home.domain.entities.AsistenciaEntity
+import com.aurelio.baldor.feature_home.domain.entities.FamiliaHijoEntity
 
 data class HomeState(
-    val userData : UserData? = null,
-    val hijos: List<FamiliaHijoResponse> = emptyList(),
-    val asistencia: AsistenciaResponse? = null
+    val userData : UserEntity? = null,
+    val hijos: List<FamiliaHijoEntity> = emptyList(),
+    val asistencia: AsistenciaEntity? = null
 )

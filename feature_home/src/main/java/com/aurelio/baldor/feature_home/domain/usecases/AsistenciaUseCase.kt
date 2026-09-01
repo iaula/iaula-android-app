@@ -1,18 +1,18 @@
 package com.aurelio.baldor.feature_home.domain.usecases
 
 import com.aurelio.baldor.core.common.result.NetworkResult
-import com.aurelio.baldor.feature_home.data.models.AsistenciaResponse
 import com.aurelio.baldor.feature_home.domain.contracts.EstudianteContract
+import com.aurelio.baldor.feature_home.domain.entities.AsistenciaEntity
 
 class AsistenciaUseCase(private val contract: EstudianteContract) {
     suspend operator fun invoke(
-        date_ini: String,
-        date_fin: String,
+        dateIni: String,
+        dateFin: String,
         codigo: String
-    ): NetworkResult<List<AsistenciaResponse>> {
+    ): NetworkResult<List<AsistenciaEntity>> {
         return contract.getAsistenciaEstudiante(
-            date_ini = date_ini,
-            date_fin = date_fin,
+            dateIni = dateIni,
+            dateFin = dateFin,
             codigo = codigo
         )
     }
