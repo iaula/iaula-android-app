@@ -6,7 +6,7 @@ plugins {
 android {
     namespace = "com.aurelio.baldor.feature_home"
     compileSdk {
-        version = release(36) {
+        version = release(37) {
             minorApiLevel = 1
         }
     }

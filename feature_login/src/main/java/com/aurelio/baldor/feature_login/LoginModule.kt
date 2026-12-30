@@ -20,5 +20,5 @@ val loginModule = module {
     factory { LoginUseCase(get()) }
     factory { InstitutionsUseCase(get()) }
 
-    viewModel { LoginViewModel(get(), get(), get()) }
+    viewModel { LoginViewModel(get(), get(), get(), get()) }
 }

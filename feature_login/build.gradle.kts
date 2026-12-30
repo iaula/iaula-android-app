@@ -6,7 +6,7 @@ plugins {
 android {
     namespace = "com.aurelio.baldor.feature_login"
     compileSdk {
-        version = release(36) {
+        version = release(37) {
             minorApiLevel = 1
         }
     }
@@ -50,6 +50,12 @@ dependencies {
     implementation(libs.material)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.searchable.selector)
+
+    //Firebase
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     //Http
     implementation(libs.retrofit)

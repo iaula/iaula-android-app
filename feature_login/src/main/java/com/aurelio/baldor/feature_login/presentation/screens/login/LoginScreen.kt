@@ -6,15 +6,12 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Monitor
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
@@ -24,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +36,7 @@ import com.aurelio.baldor.core.components.alertmessage.AlertMessageViewModel
 import com.aurelio.baldor.core.components.alertmessage.AlertType
 import com.aurelio.baldor.core.components.loading.LoadingView
 import com.aurelio.baldor.feature_login.domain.entities.InstitutionEntity
+import io.github.devhubnibirus.searchableselector.SearchableSelector
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -462,17 +461,23 @@ fun InstitutionSelector(
     selectedInstitution: String,
     onInstitutionSelected: (InstitutionEntity) -> Unit
 ) {
-    var showDialog by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val activeDialog = remember { mutableStateOf<androidx.appcompat.app.AlertDialog?>(null) }
 
-    // Campo que parece un TextField pero no permite escribir
+    DisposableEffect(context) {
+        onDispose {
+            activeDialog.value?.dismiss()
+            activeDialog.value = null
+        }
+    }
+
     Box {
         OutlinedTextField(
             value = selectedInstitution,
-            onValueChange = { /* vacío: no permitimos escribir */ },
+            onValueChange = {},
             label = { Text("Institución Educativa") },
             placeholder = { Text("Seleccione una institución") },
-            modifier = Modifier
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             readOnly = true,
             enabled = true,
             shape = RoundedCornerShape(8.dp),
@@ -487,56 +492,20 @@ fun InstitutionSelector(
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .clickable { showDialog = true }
-        )
-    }
-
-    if (showDialog) {
-        var searchQuery by remember { mutableStateOf("") }
-
-        val filteredInstitutions = remember(searchQuery, institutions) {
-            if (searchQuery.isEmpty()) {
-                institutions
-            } else {
-                institutions.filter { it.nombre.contains(searchQuery, ignoreCase = true) }
-            }
-        }
-
-        AlertDialog(
-            onDismissRequest = { showDialog = false },
-            title = { Text("Instituciones") },
-            text = {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    // Campo de búsqueda
-                    OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        placeholder = { Text("Buscar") },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp),
-                        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                        singleLine = true
-                    )
-
-                    // Contenedor con scroll para los resultados
-                    LazyColumn(modifier = Modifier.heightIn(max = 300.dp)) {
-                        items(filteredInstitutions) { institution ->
-                            Text(
-                                text = institution.nombre,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        onInstitutionSelected(institution)
-                                        showDialog = false
-                                    }
-                                    .padding(vertical = 12.dp, horizontal = 8.dp)
-                            )
+                .clickable {
+                    activeDialog.value?.dismiss()
+                    activeDialog.value = SearchableSelector.showSingle(
+                        context = context,
+                        title = "Instituciones",
+                        items = institutions,
+                        getLabel = InstitutionEntity::nombre,
+                        searchText = InstitutionEntity::nombre,
+                        onItemSelected = { institution ->
+                            onInstitutionSelected(institution)
+                            activeDialog.value = null
                         }
-                    }
+                    )
                 }
-            },
-            confirmButton = {}
         )
     }
 }

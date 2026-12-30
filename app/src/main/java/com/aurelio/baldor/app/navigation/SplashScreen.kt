@@ -1,7 +1,13 @@
 package com.aurelio.baldor.app.navigation
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
+import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -26,6 +32,7 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
 import com.aurelio.baldor.core.common.preferences.AuthPreferences
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
@@ -43,6 +50,13 @@ fun SplashScreen(
     val context = LocalContext.current
     var showUpdateDialog by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(true) }
+    var permissionChecked by remember { mutableStateOf(false) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        permissionChecked = true
+    }
 
     Box(
         modifier = Modifier
@@ -111,16 +125,39 @@ fun SplashScreen(
             // Si falla (ej: no hay internet), ignoramos y seguimos el flujo normal
         }
 
-        // Si no hay actualización o no hay internet, continuamos el flujo normal
-        val token = authPreferences.authToken.first()
-        delay(1500)
-        if (token.isNullOrEmpty()) {
-            navController.navigate("login") {
-                popUpTo("splash") { inclusive = true }
+        Log.i("SplashScreen", "SDK: ${Build.VERSION.SDK_INT}")
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val isGranted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            Log.i("SplashScreen", "isGranted: ${isGranted}")
+
+            if (!isGranted) {
+                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                permissionChecked = true
             }
         } else {
-            navController.navigate("home") {
-                popUpTo("splash") { inclusive = true }
+            permissionChecked = true
+        }
+    }
+
+    // Si no hay actualización o no hay internet, continuamos el flujo normal
+    LaunchedEffect(permissionChecked) {
+        if (permissionChecked) {
+            val token = authPreferences.authToken.first()
+            delay(1500)
+            if (token.isNullOrEmpty()) {
+                navController.navigate("login") {
+                    popUpTo("splash") { inclusive = true }
+                }
+            } else {
+                navController.navigate("home") {
+                    popUpTo("splash") { inclusive = true }
+                }
             }
         }
     }

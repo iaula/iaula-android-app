@@ -9,7 +9,7 @@ fun FamiliaResponse.toDomain() : FamiliaEntity{
     return FamiliaEntity(
         idFamilia = idFamilia,
         nombre = nombre,
-        estado = estado,
+        estado = estado ?: "-",
         hijos = hijos.map { it.toDomain() }
     )
 }

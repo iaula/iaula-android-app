@@ -4,18 +4,22 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aurelio.baldor.core.common.preferences.AuthPreferences
 import com.aurelio.baldor.core.common.result.NetworkResult
-import com.aurelio.baldor.feature_login.data.models.InstitutionResponse
+import com.aurelio.baldor.core.data.models.FCMTokenRequest
+import com.aurelio.baldor.core.domain.usecases.RegisterFCMTokenUseCase
 import com.aurelio.baldor.feature_login.domain.entities.InstitutionEntity
 import com.aurelio.baldor.feature_login.domain.usecases.InstitutionsUseCase
 import com.aurelio.baldor.feature_login.domain.usecases.LoginUseCase
+import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class LoginViewModel(
     private val loginUseCase: LoginUseCase,
     private val institutionUseCase: InstitutionsUseCase,
+    private val registerFCMTokenUseCase: RegisterFCMTokenUseCase,
     private val authPreferences: AuthPreferences
 ) : ViewModel() {
 
@@ -80,12 +84,19 @@ class LoginViewModel(
     fun login() {
         val usuario = _uiState.value.usuario
         val password = _uiState.value.password
+        val selectedInstitution = _uiState.value.selectedInstitution
+
+        if (selectedInstitution == null) {
+            _uiState.update { it.copy(result = LoginResult.Error("Seleccione una institución")) }
+            return
+        }
 
         viewModelScope.launch {
             _uiState.update { it.copy(result = LoginResult.Loading) }
 
             when (val result = loginUseCase(usuario, password)) {
                 is NetworkResult.Success -> {
+                    registerFCM(result.data.codigo, selectedInstitution.codigo)
                     _uiState.update {
                         it.copy(
                             result = LoginResult.Success(result.data)
@@ -108,6 +119,23 @@ class LoginViewModel(
                         )
                     }
                 }
+            }
+        }
+    }
+
+    private fun registerFCM(codigoFamilia: String, institucionCodigo: String) {
+        viewModelScope.launch {
+            try {
+                val token = FirebaseMessaging.getInstance().token.await()
+                registerFCMTokenUseCase(
+                    FCMTokenRequest(
+                        codigoFamilia = codigoFamilia,
+                        institucionCodigo = institucionCodigo,
+                        fcmToken = token
+                    )
+                )
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }

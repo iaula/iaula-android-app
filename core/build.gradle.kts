@@ -6,7 +6,7 @@ plugins {
 android {
     namespace = "com.aurelio.baldor.core"
     compileSdk {
-        version = release(36) {
+        version = release(37) {
             minorApiLevel = 1
         }
     }
@@ -52,6 +52,11 @@ dependencies {
     implementation(libs.material)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.navigation.compose)
+
+    //Firebase
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
+    implementation(libs.firebase.analytics)
 
     //Http
     implementation(libs.retrofit)

@@ -8,6 +8,7 @@ import com.aurelio.baldor.core.network.interceptors.DynamicUrlInterceptor
 import com.aurelio.baldor.core.network.config.NetworkConfig
 import com.aurelio.baldor.core.data.repositories.CoreRepository
 import com.aurelio.baldor.core.domain.usecases.LogoutUseCase
+import com.aurelio.baldor.core.domain.usecases.RegisterFCMTokenUseCase
 import com.aurelio.baldor.core.data.services.CoreApiService
 import com.aurelio.baldor.core.domain.contracts.CoreContract
 import okhttp3.OkHttpClient
@@ -57,6 +58,7 @@ val coreModule = module {
     single<CoreContract> { CoreRepository(get(), get()) }
 
     factory { LogoutUseCase(get()) }
+    factory { RegisterFCMTokenUseCase(get()) }
 
     viewModel { AlertMessageViewModel() }
     viewModel { NavigationBottomBarViewModel(get()) }
