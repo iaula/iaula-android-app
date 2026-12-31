@@ -39,6 +39,23 @@ import com.aurelio.baldor.feature_login.domain.entities.InstitutionEntity
 import io.github.devhubnibirus.searchableselector.SearchableSelector
 import org.koin.androidx.compose.koinViewModel
 
+private fun institutionForPackage(
+    packageName: String,
+    institutions: List<InstitutionEntity>,
+): InstitutionEntity? {
+    val (name, code) = when (packageName) {
+        "com.iaulaorg.celim.app" -> "celim" to "520089"
+        "com.iaulaorg.abaldor.app" -> "baldor" to "361078"
+        else -> return null
+    }
+
+    return institutions.firstOrNull { institution ->
+        institution.nombre.contains(name, ignoreCase = true) ||
+            institution.apiUrl.contains(name, ignoreCase = true) ||
+            institution.codigo == code
+    }
+}
+
 @Composable
 fun LoginScreen(
     navController: NavController,
@@ -48,6 +65,16 @@ fun LoginScreen(
 
     val viewModel: LoginViewModel = koinViewModel()
     val uiState by viewModel.uiState.collectAsState()
+    val packageName = LocalContext.current.packageName
+    val defaultInstitution = remember(packageName, uiState.institutions) {
+        institutionForPackage(packageName, uiState.institutions)
+    }
+
+    LaunchedEffect(defaultInstitution) {
+        if (defaultInstitution != null && uiState.selectedInstitution != defaultInstitution) {
+            viewModel.onInstitutionSelected(defaultInstitution)
+        }
+    }
 
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
     var loginMethod by rememberSaveable { mutableStateOf("DNI") }
@@ -83,6 +110,7 @@ fun LoginScreen(
         if (isLandscape) {
             LoginLandscape(
                 uiState = uiState,
+                showInstitutionSelector = defaultInstitution == null,
                 viewModel = viewModel,
                 passwordVisible = passwordVisible,
                 onPasswordVisibleChange = { passwordVisible = it },
@@ -94,6 +122,7 @@ fun LoginScreen(
         } else {
             LoginPortrait(
                 uiState = uiState,
+                showInstitutionSelector = defaultInstitution == null,
                 viewModel = viewModel,
                 passwordVisible = passwordVisible,
                 onPasswordVisibleChange = { passwordVisible = it },
@@ -117,6 +146,7 @@ fun LoginScreen(
 @Composable
 fun LoginPortrait(
     uiState: LoginState,
+    showInstitutionSelector: Boolean,
     viewModel: LoginViewModel,
     passwordVisible: Boolean,
     onPasswordVisibleChange: (Boolean) -> Unit,
@@ -142,15 +172,14 @@ fun LoginPortrait(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        InstitutionSelector(
-            institutions = uiState.institutions,
-            selectedInstitution = uiState.selectedInstitution?.nombre ?: "",
-            onInstitutionSelected = {
-                viewModel.onInstitutionSelected(it)
-            }
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
+        if (showInstitutionSelector) {
+            InstitutionSelector(
+                institutions = uiState.institutions,
+                selectedInstitution = uiState.selectedInstitution?.nombre ?: "",
+                onInstitutionSelected = viewModel::onInstitutionSelected
+            )
+            Spacer(modifier = Modifier.height(20.dp))
+        }
 
         LoginMethodSection(loginMethod, onLoginMethodChange)
 
@@ -183,6 +212,7 @@ fun LoginPortrait(
 @Composable
 fun LoginLandscape(
     uiState: LoginState,
+    showInstitutionSelector: Boolean,
     viewModel: LoginViewModel,
     passwordVisible: Boolean,
     onPasswordVisibleChange: (Boolean) -> Unit,
@@ -223,15 +253,14 @@ fun LoginLandscape(
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            InstitutionSelector(
-                institutions = uiState.institutions,
-                selectedInstitution = uiState.selectedInstitution?.nombre ?: "",
-                onInstitutionSelected = {
-                    viewModel.onInstitutionSelected(it)
-                }
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
+            if (showInstitutionSelector) {
+                InstitutionSelector(
+                    institutions = uiState.institutions,
+                    selectedInstitution = uiState.selectedInstitution?.nombre ?: "",
+                    onInstitutionSelected = viewModel::onInstitutionSelected
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+            }
 
             LoginMethodSection(loginMethod, onLoginMethodChange)
 
